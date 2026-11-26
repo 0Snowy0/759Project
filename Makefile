@@ -26,3 +26,20 @@ build/test_cpu: tests/test_cpu.cpp $(CPU_OBJECTS) | build
 test: build/test_cpu build/md5_search
 	./build/test_cpu
 	bash tests/test_cli.sh
+
+# --- CUDA (P2: GPU MD5 core) ---
+# Only used for CUDA targets below; the CPU-only `all`/`test` targets above
+# are untouched and still build without nvcc (e.g. on a laptop with no GPU).
+NVCC = nvcc
+# -arch must match Euler's GPU compute capability. Confirmed via
+# `nvidia-smi --query-gpu=name,compute_cap --format=csv` on Euler (instruction
+# partition): NVIDIA RTX 4000 SFF Ada Generation, compute_cap 8.9.
+NVCCFLAGS = -Iinclude -Isrc -O3 -std=c++17 -arch=sm_89
+
+.PHONY: test_cuda_md5
+test_cuda_md5: build/test_cuda_md5
+	./build/test_cuda_md5
+
+build/test_cuda_md5: tests/test_cuda_md5.cu src/cuda_md5.cuh include/common.h \
+                    include/cpu_search.h build/md5_cpu.o build/password_generator.o | build
+	$(NVCC) $(NVCCFLAGS) $< build/md5_cpu.o build/password_generator.o -o $@
