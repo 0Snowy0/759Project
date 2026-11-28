@@ -1,1 +1,3 @@
 /build/
+/cpu_multi-*.out
+/cpu_multi-*.err

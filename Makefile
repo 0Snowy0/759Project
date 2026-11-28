@@ -23,8 +23,12 @@ build/md5_search: build/main.o $(CPU_OBJECTS)
 build/test_cpu: tests/test_cpu.cpp $(CPU_OBJECTS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(OPENMP_FLAGS) $< $(CPU_OBJECTS) -o $@
 
-test: build/test_cpu build/md5_search
+build/test_multi_cpu: tests/test_multi_cpu.cpp $(CPU_OBJECTS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(OPENMP_FLAGS) $< $(CPU_OBJECTS) -o $@
+
+test: build/test_cpu build/test_multi_cpu build/md5_search
 	./build/test_cpu
+	./build/test_multi_cpu
 	bash tests/test_cli.sh
 
 # --- CUDA (P2: GPU MD5 core) ---

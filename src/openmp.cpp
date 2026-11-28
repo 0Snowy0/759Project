@@ -17,10 +17,10 @@ void search_openmp(const SearchConfig& config, const Target* targets,
                    int num_threads, SearchMode mode, SearchStats& stats) {
     stats = {};
     if (num_threads < 0) throw std::invalid_argument("Thread count must be >= 0");
-    if (!prepare_single_target(config, targets, target_count, results, mode)) return;
+    if (!prepare_search(config, targets, target_count, results, mode)) return;
 
     const int requested_threads = num_threads == 0 ? omp_get_max_threads() : num_threads;
-    std::atomic<bool> found(false);
+    std::atomic<std::size_t> found_count(0);
     CandidateIndex hashes = 0;
     const bool recovery = mode == SearchMode::Recovery;
     const auto start = std::chrono::steady_clock::now();
@@ -43,16 +43,24 @@ void search_openmp(const SearchConfig& config, const Target* targets,
             char password[MAX_PASSWORD_LENGTH + 1];
             Digest digest;
             for (CandidateIndex offset = begin; offset < end; ++offset) {
-                if (recovery && found.load(std::memory_order_relaxed)) break;
+                if (recovery && found_count.load(std::memory_order_relaxed) == target_count) break;
                 const CandidateIndex index = config.start_index + offset;
                 index_to_password(index, config, password);
                 md5_cpu(password, config.password_length, digest);
                 ++hashes;
-                if (std::memcmp(digest.bytes, targets[0].digest.bytes,
-                                MD5_DIGEST_SIZE) == 0) {
-                    // Only the first matching thread writes the result.
-                    if (!found.exchange(true, std::memory_order_relaxed)) {
-                        results[0] = {targets[0].id, 1, index};
+                for (std::size_t i = 0; i < target_count; ++i) {
+                    if (std::memcmp(digest.bytes, targets[i].digest.bytes,
+                                    MD5_DIGEST_SIZE) == 0) {
+                        // Matches are rare; only result writes need a lock.
+                        #pragma omp critical(cpu_search_results)
+                        {
+                            if (!results[i].found) {
+                                results[i] = {targets[i].id, 1, index};
+                                found_count.fetch_add(1, std::memory_order_relaxed);
+                            } else if (index < results[i].candidate_index) {
+                                results[i].candidate_index = index;
+                            }
+                        }
                     }
                 }
             }

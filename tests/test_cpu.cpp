@@ -169,8 +169,6 @@ void test_search(bool parallel) {
     if (parallel) search_openmp(config, &target, 1, &result);
     else search_sequential(config, &target, 1, &result);
     check(result.found && result.candidate_index == 28, "common.h API failed");
-    expect_invalid([&] { run_search(parallel, config, &target, 2, &result,
-                                    SearchMode::Recovery, stats); });
     expect_invalid([&] { run_search(parallel, config, nullptr, 1, &result,
                                     SearchMode::Recovery, stats); });
     expect_invalid([&] { run_search(parallel, config, &target, 1, nullptr,
