@@ -56,7 +56,8 @@ build/test_cuda_md5: tests/test_cuda_md5.cu src/cuda_md5.cuh include/common.h \
 build/bloom_filter.o: src/bloom_filter.cpp include/bloom_filter.h include/common.h | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
-build/test_cuda_bloom: tests/test_cuda_bloom.cu include/bloom_filter.h include/common.h \
+build/test_cuda_bloom: tests/test_cuda_bloom.cu include/bloom_filter.h \
+                       include/exact_match.h include/common.h \
                        build/bloom_filter.o build/md5_cpu.o | build
 	$(NVCC) $(NVCCFLAGS) $< build/bloom_filter.o build/md5_cpu.o -o $@
 
