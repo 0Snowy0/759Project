@@ -20,7 +20,9 @@ std::string digest_to_hex(const Digest& digest);
 double hashes_per_second(const SearchStats& stats);
 
 // The common.h entry points use Recovery mode. These overloads also return stats.
-// For now, both accept one target, or zero targets for a no-op.
+// Accept one or more targets; zero targets is a no-op.
+// Recovery stops after all targets are found. Benchmark scans the full range
+// and returns the smallest matching index for each target.
 void search_sequential(const SearchConfig& config, const Target* targets,
                        std::size_t target_count, SearchResult* results,
                        SearchMode mode, SearchStats& stats);
