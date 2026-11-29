@@ -1,5 +1,6 @@
 #include <cuda_runtime.h>
 #include "bloom_filter.h"
+#include "exact_match.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -133,6 +134,121 @@ bool check_case(const char* name, const BloomFilter& bits,
     return passed;
 }
 
+// Each thread counts all exact target matches for one query.
+__global__ void bloom_exact_count_kernel(
+    const Digest* queries, std::size_t query_count,
+    const std::uint32_t* bits,
+    const Target* targets, std::size_t target_count,
+    std::size_t* match_counts) {
+    const std::size_t i =
+        static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+
+    if (i >= query_count) return;
+
+    std::size_t count = 0;
+
+    if (bloom_might_contain(queries[i], bits)) {
+        for (std::size_t j =
+                 find_next_exact_target(queries[i], targets, target_count);
+             j < target_count;
+             j = find_next_exact_target(
+                 queries[i], targets, target_count, j + 1)) {
+            // targets[j] is a confirmed match; targets[j].id is its ID.
+            ++count;
+        }
+    }
+
+    match_counts[i] = count;
+}
+
+bool check_exact_case(const char* name, const BloomFilter& bits,
+                      const std::vector<Target>& targets,
+                      const std::vector<Digest>& queries) {
+    if (queries.empty()) return true;
+
+    std::uint32_t* device_bits = nullptr;
+    Digest* device_queries = nullptr;
+    Target* device_targets = nullptr;
+    std::size_t* device_counts = nullptr;
+
+    const std::size_t bloom_bytes = bits.size() * sizeof(std::uint32_t);
+    const std::size_t query_bytes = queries.size() * sizeof(Digest);
+    const std::size_t target_bytes = targets.size() * sizeof(Target);
+    const std::size_t count_bytes = queries.size() * sizeof(std::size_t);
+
+    check_cuda(cudaMalloc(&device_bits, bloom_bytes),
+               "allocate exact Bloom");
+    check_cuda(cudaMalloc(&device_queries, query_bytes),
+               "allocate exact queries");
+    check_cuda(cudaMalloc(&device_counts, count_bytes),
+               "allocate exact counts");
+
+    check_cuda(cudaMemcpy(device_bits, bits.data(), bloom_bytes,
+                          cudaMemcpyHostToDevice), "copy exact Bloom");
+    check_cuda(cudaMemcpy(device_queries, queries.data(), query_bytes,
+                          cudaMemcpyHostToDevice), "copy exact queries");
+    check_cuda(cudaMemset(device_counts, 0xff, count_bytes),
+               "initialize exact counts");
+
+    if (!targets.empty()) {
+        check_cuda(cudaMalloc(&device_targets, target_bytes),
+                   "allocate exact targets");
+        check_cuda(cudaMemcpy(device_targets, targets.data(), target_bytes,
+                              cudaMemcpyHostToDevice), "copy exact targets");
+    }
+
+    constexpr unsigned int threads = 128;
+    const unsigned int blocks =
+        static_cast<unsigned int>((queries.size() + threads - 1) / threads);
+
+    bloom_exact_count_kernel<<<blocks, threads>>>(
+        device_queries, queries.size(), device_bits,
+        device_targets, targets.size(), device_counts);
+
+    check_cuda(cudaGetLastError(), "launch exact kernel");
+    check_cuda(cudaDeviceSynchronize(), "execute exact kernel");
+
+    std::vector<std::size_t> actual(queries.size());
+    check_cuda(cudaMemcpy(actual.data(), device_counts, count_bytes,
+                          cudaMemcpyDeviceToHost), "copy exact counts");
+
+    check_cuda(cudaFree(device_counts), "free exact counts");
+    if (device_targets != nullptr) {
+        check_cuda(cudaFree(device_targets), "free exact targets");
+    }
+    check_cuda(cudaFree(device_queries), "free exact queries");
+    check_cuda(cudaFree(device_bits), "free exact Bloom");
+
+    std::size_t mismatches = 0;
+    std::size_t matched_candidates = 0;
+    std::size_t matched_pairs = 0;
+    std::size_t false_positive_candidates = 0;
+
+    for (std::size_t i = 0; i < queries.size(); ++i) {
+        std::size_t expected = 0;
+
+        for (const Target& target : targets) {
+            if (std::memcmp(queries[i].bytes, target.digest.bytes,
+                            MD5_DIGEST_SIZE) == 0) {
+                ++expected;
+            }
+        }
+
+        if (actual[i] != expected) ++mismatches;
+        if (actual[i] > 0) ++matched_candidates;
+        if (actual[i] <= targets.size()) matched_pairs += actual[i];
+        if (expected == 0 && actual[i] > 0) ++false_positive_candidates;
+    }
+
+    std::printf(
+        "[%s] exact-%s: mismatches=%zu, matched_candidates=%zu, "
+        "matched_pairs=%zu, false_positive_candidates=%zu\n",
+        mismatches == 0 ? "PASS" : "FAIL", name, mismatches,
+        matched_candidates, matched_pairs, false_positive_candidates);
+
+    return mismatches == 0;
+}
+
 int main() {
     // 4099 queries cover multiple blocks and a partially filled final block.
     std::vector<Digest> queries;
@@ -168,15 +284,19 @@ int main() {
         "[PASS] duplicate digest leaves the Bloom table unchanged\n");
 
     bool passed = check_case("normal", normal, targets, queries);
-
-    passed = check_case(
-        "empty", build_bloom({}), {}, queries, 0) && passed;
+    
+    passed = check_case("empty", build_bloom({}), {}, queries, 0) && passed;
 
     BloomFilter saturated{};
     saturated.fill(~std::uint32_t{0});
 
-    passed = check_case(
-        "all-one", saturated, targets, queries, 1) && passed;
+    passed = check_case("all-one", saturated, targets, queries, 1) && passed;
+
+    passed = check_exact_case( "normal", normal, targets, queries) && passed;
+
+    passed = check_exact_case("empty", build_bloom({}), {}, queries) && passed;
+
+    passed = check_exact_case("all-one", saturated, targets, queries) && passed;
 
     std::printf("%s\n", passed
         ? "All CUDA Bloom tests passed."
