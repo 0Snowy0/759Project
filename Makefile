@@ -61,6 +61,15 @@ build/test_cuda_bloom: tests/test_cuda_bloom.cu include/bloom_filter.h \
                        build/bloom_filter.o build/md5_cpu.o | build
 	$(NVCC) $(NVCCFLAGS) $< build/bloom_filter.o build/md5_cpu.o -o $@
 
+# --- CUDA Bloom + exact match + concurrent SearchResult writeback ---
+build/test_cuda_bloom_results: tests/test_cuda_bloom_results.cu \
+                               include/cuda_bloom_results.cuh \
+                               include/bloom_filter.h include/exact_match.h \
+                               include/common.h \
+                               build/bloom_filter.o build/md5_cpu.o | build
+	$(NVCC) $(NVCCFLAGS) $< build/bloom_filter.o build/md5_cpu.o -o $@
+
 .PHONY: test_cuda_bloom
-test_cuda_bloom: build/test_cuda_bloom
+test_cuda_bloom: build/test_cuda_bloom build/test_cuda_bloom_results
 	./build/test_cuda_bloom
+	./build/test_cuda_bloom_results
