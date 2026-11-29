@@ -2,10 +2,11 @@ CXX = g++
 CPPFLAGS = -Iinclude
 CXXFLAGS = -O3 -std=c++17 -Wall -Wextra -Wpedantic
 OPENMP_FLAGS = -fopenmp
+PYTHON = python3
 
 CPU_OBJECTS = build/md5_cpu.o build/password_generator.o build/sequential.o build/openmp.o
 
-.PHONY: all test
+.PHONY: all test test_dataset
 all: build/md5_search
 
 build:
@@ -30,6 +31,9 @@ test: build/test_cpu build/test_multi_cpu build/md5_search
 	./build/test_cpu
 	./build/test_multi_cpu
 	bash tests/test_cli.sh
+
+test_dataset: build/md5_search
+	$(PYTHON) tests/test_dataset.py
 
 # --- CUDA (P2: GPU MD5 core) ---
 # Only used for CUDA targets below; the CPU-only `all`/`test` targets above

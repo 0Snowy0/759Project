@@ -1,3 +1,8 @@
 /build/
 /cpu_multi-*.out
 /cpu_multi-*.err
+/results/
+/cpu_dataset-*.out
+/cpu_dataset-*.err
+__pycache__/
+*.pyc

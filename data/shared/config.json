@@ -1,0 +1,23 @@
+{
+  "candidate_count": 1000000,
+  "charset": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+  "charset_name": "alphanumeric",
+  "format_version": 1,
+  "index_sampling": "sha256(seed:counter), first 8 bytes big-endian, rejection sampling",
+  "password_length": 6,
+  "seed": 759,
+  "sha256": {
+    "expected.csv": "6a62ab5668456170802c3c101abd47acc63af77e4aea997a0203a471ecddb7c4",
+    "targets_1.txt": "f979ada049c428de1bbe0ba51721f371a738ce12cb038bc479ca0d4bfe87b2f8",
+    "targets_16.txt": "bb548a0dc286856a5df98f15ac6f9a7f72360c020c940fefa1385305346e3d8a",
+    "targets_256.txt": "4edb2bba53f68253e2f5babd1c44f9d4112017e29c928035d3f78f6f23a68c37",
+    "targets_64.txt": "41921c48d5f4097572d1e73467a4a489d1329d023aefaee834c7029fa7fefaee"
+  },
+  "start_index": 0,
+  "target_counts": [
+    1,
+    16,
+    64,
+    256
+  ]
+}
