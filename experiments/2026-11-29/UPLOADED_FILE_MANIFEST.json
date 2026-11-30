@@ -1,0 +1,114 @@
+{
+  "deliverables/drafts/ECE759_Final_Presentation_Extended.pdf": {
+    "bytes": 702562,
+    "sha256": "a0ad92cf0203748d3cb2eb5fcc24726ee84c7ff06e00e48e0b2f5039d5d1e91b"
+  },
+  "deliverables/drafts/ECE759_Final_Presentation_Extended.pptx": {
+    "bytes": 723140,
+    "sha256": "23784e75b622f15f2717601e85aa028d249148941d3ffeb2983da74fd42b2791"
+  },
+  "deliverables/drafts/ECE759_Final_Report_Draft.docx": {
+    "bytes": 1099608,
+    "sha256": "538bb7c4da3b94bf44ebae3867f74c2839ee95b473702eb9544fe3dafd88c83a"
+  },
+  "deliverables/drafts/ECE759_Final_Report_Draft.pdf": {
+    "bytes": 1077769,
+    "sha256": "f118026114744850b94f29422d1dd64d28fec929fc229d0c6f3b585aa3c9dec1"
+  },
+  "deliverables/drafts/ECE759_Official_6_Slide_Presentation.pptx": {
+    "bytes": 316950,
+    "sha256": "7fb3e9ec34aa502f830b064ae58a05d241d0acf36621c858c1782959d9d7808e"
+  },
+  "experiments/2026-11-29/README_Submission_Status.md": {
+    "bytes": 4173,
+    "sha256": "ce9290c70f5ddeca1af2c83245a9cef048393dd8b14bba84200406f5b672e9da"
+  },
+  "experiments/2026-11-29/data/SHA256_checksums.json": {
+    "bytes": 541,
+    "sha256": "9ca7cfb0255bc439df25d9f3120e32c9a6def56a2a54ea62a4c2c9c9c1c6597d"
+  },
+  "experiments/2026-11-29/data/cuda_multi_direct.csv": {
+    "bytes": 6451,
+    "sha256": "bae42d024011dcce8542590cc816b5d6fd031175cacf73c0de72ed88ed1e4791"
+  },
+  "experiments/2026-11-29/data/fair_cpu_gpu_133584.csv": {
+    "bytes": 25988,
+    "sha256": "afe12936ce6d1d0619d09d8d76f01916944edbb1df858aaadbd7c5c5e49d99c3"
+  },
+  "experiments/2026-11-29/data/fair_cpu_gpu_133584_metadata.json": {
+    "bytes": 1030,
+    "sha256": "efc4540087a266ea1e5c8ef2c09631d2772d383332bb05f4eb05c97cf132d1d6"
+  },
+  "experiments/2026-11-29/data/fair_cpu_gpu_133584_summary.csv": {
+    "bytes": 8065,
+    "sha256": "623440becfd2417115c09eec732e47f5613452442dda5366604acd078e9ffbc7"
+  },
+  "experiments/2026-11-29/figures/F01_process_runtime.png": {
+    "bytes": 183139,
+    "sha256": "6063da4e28bf996a8edb3e03b4983cfddf964ddfe7ea408dc8d96a82fdf8611b"
+  },
+  "experiments/2026-11-29/figures/F02_process_speedup.png": {
+    "bytes": 151722,
+    "sha256": "1697b083b8b97a070838c67e26a23ae2fb51bb837663c3643ad467efb1195ab6"
+  },
+  "experiments/2026-11-29/figures/F03_multitarget_process_speedup.png": {
+    "bytes": 129902,
+    "sha256": "2f1ea7bf1b29c0f97cd0b8980ed6f6213ce1bfe42564a36779590733a5782c95"
+  },
+  "experiments/2026-11-29/figures/F04_openmp_scalability.png": {
+    "bytes": 174451,
+    "sha256": "a6edeafc559f056bd830c9a17dfec596706e3bc4280e08698e798858850163e3"
+  },
+  "experiments/2026-11-29/figures/F05_cuda_kernel_scaling.png": {
+    "bytes": 170778,
+    "sha256": "16fa2a74cec24a77a27ce0b539cab7f8d57b8ad2501cf9183865236564667865"
+  },
+  "experiments/2026-11-29/figures/F06_cuda_block_size.png": {
+    "bytes": 152464,
+    "sha256": "a72ab89570b17d0e81f120e3e2df66ca18e862971d5253d07110995f23f8de97"
+  },
+  "experiments/2026-11-29/figures/F07_cuda_target_scaling.png": {
+    "bytes": 126321,
+    "sha256": "54b6775ed2d5c58082cda38b318bba6d3aed8900be895ecec06ebdf1ba9a6435"
+  },
+  "experiments/2026-11-29/figures/F08_timing_layers.png": {
+    "bytes": 117655,
+    "sha256": "6628475b2cdd0b66e42c4eea93ea29d837c4f76144c27c9a3c2bae86b2228700"
+  },
+  "experiments/2026-11-29/figures/F09_repeat_variability.png": {
+    "bytes": 127687,
+    "sha256": "8a2853c896e956fbfb36a74f899f758f76959dc0cd58ca88cc1a3295a47f8b74"
+  },
+  "experiments/2026-11-29/figures/cuda_configuration_summary.csv": {
+    "bytes": 2402,
+    "sha256": "6b05747e82fca9510bd0dd241ec984e3be0281d197ad134840b56b51f3d6c0b3"
+  },
+  "experiments/2026-11-29/figures/fair_configuration_summary.csv": {
+    "bytes": 7938,
+    "sha256": "f5e61f6552c5c415c0e703dd06bec7ff4b4ef1dd9ae468ae135bc6f16a7e80e5"
+  },
+  "experiments/2026-11-29/figures/validation.json": {
+    "bytes": 388,
+    "sha256": "26c4849f40f8455d4c765a459ac9aa74070eca8ea16c740e38ab9d74fe0c2816"
+  },
+  "experiments/2026-11-29/notes/Presentation_Speaker_Notes_EN_CN.md": {
+    "bytes": 6861,
+    "sha256": "62c79667e201ec2e84e7a9550c5cf15ab825f4d7081cc7dbc5701fe7ad787c98"
+  },
+  "experiments/2026-11-29/scripts/analyze_and_plot.py": {
+    "bytes": 14485,
+    "sha256": "3fa470bfce27e8f0b92fe753d809afe136d6da380d9ea4bc304040c2c8c8e853"
+  },
+  "benchmarks/run_fair_cpu_gpu_bench.py": {
+    "bytes": 14883,
+    "sha256": "6a55448e76d0916640d2c70a66670cbceb1d2853f4d1b63e73234cf6fe33de22"
+  },
+  "tests/run_fair_cpu_gpu_bench.sh": {
+    "bytes": 1427,
+    "sha256": "0f65a3c4ace1a65baf10d961af56e2581a824838b9808cd0c07680c2a2e554c7"
+  },
+  "experiments/2026-11-29/README.md": {
+    "bytes": 2549,
+    "sha256": "60fd730a0c170ca527246c3972c0659a7cb7f5b839efa65c0f578ec97308a5cd"
+  }
+}
