@@ -1,0 +1,44 @@
+{
+  "datetime_utc": "2026-11-29T17:19:37.797638+00:00",
+  "hostname": "euler01.engr.wisc.edu",
+  "slurm_job_id": "133584",
+  "slurm_cpus_per_task": "4",
+  "allowed_cpu_ids": [
+    0,
+    1,
+    48,
+    49
+  ],
+  "gpu_name": "NVIDIA RTX 4000 Ada Generation",
+  "git_commit": "fb1d36440bf6a1ae74a02dc72accfda242e053a5",
+  "benchmark_args": {
+    "cpu_program": "build/md5_search",
+    "cuda_program": "build/md5_multi_cuda",
+    "output": "results/fair_cpu_gpu_133584.csv",
+    "counts": [
+      100000,
+      1000000,
+      10000000
+    ],
+    "targets": [
+      1,
+      4,
+      16
+    ],
+    "omp_threads": [
+      1,
+      2,
+      4
+    ],
+    "cuda_block": 128,
+    "chunk": 1048576,
+    "max_blocks": 4096,
+    "repeats": 5,
+    "warmups": 1,
+    "seed": 759,
+    "cpu_only": false,
+    "force": false
+  },
+  "target_generation": "MD5 of zero-padded 7-digit decimal strings, starting 0000000",
+  "timing": "Process wall from Python perf_counter around subprocess.run; API wall from each CLI; kernel wall CUDA events only"
+}

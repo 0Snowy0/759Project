@@ -1,0 +1,13 @@
+{
+  "count_fair": 225,
+  "count_cuda": 81,
+  "groups_fair": 45,
+  "groups_cuda": 27,
+  "all_hash_counts_valid": true,
+  "all_targets_found": true,
+  "fair_repeats": 5,
+  "cuda_repeats": 3,
+  "timing_definition": "Fair speedup uses medians of full process wall time, never kernel-only time",
+  "ranges": "Min-max across repeats; not confidence intervals",
+  "gpu_fastest_block_10m": 128
+}
