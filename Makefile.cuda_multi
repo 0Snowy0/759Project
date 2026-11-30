@@ -1,0 +1,30 @@
+# Separate extension Makefile to avoid modifying the team's existing Makefile.
+# Invocation: make -f Makefile.cuda_multi test_gpu_keyspace cuda_multi test_cuda_multi
+include Makefile
+
+.PHONY: cuda_multi test_cuda_multi test_gpu_keyspace
+cuda_multi: build/md5_multi_cuda
+
+test_gpu_keyspace: build/test_gpu_keyspace
+	./build/test_gpu_keyspace
+
+build/test_gpu_keyspace: tests/test_gpu_keyspace.cpp include/gpu_keyspace.h \
+                         include/common.h build/password_generator.o | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< build/password_generator.o -o $@
+
+build/md5_multi_cuda: src/cuda_multi_main.cpp src/cuda_multi_direct.cu \
+                      src/cuda_md5.cuh include/cuda_search_multi.h \
+                      include/gpu_keyspace.h include/common.h include/cpu_search.h \
+                      build/md5_cpu.o build/password_generator.o | build
+	$(NVCC) $(NVCCFLAGS) src/cuda_multi_main.cpp src/cuda_multi_direct.cu \
+	    build/md5_cpu.o build/password_generator.o -o $@
+
+build/test_cuda_multi: tests/test_cuda_multi.cu src/cuda_multi_direct.cu \
+                       src/cuda_md5.cuh include/cuda_search_multi.h \
+                       include/gpu_keyspace.h include/common.h include/cpu_search.h \
+                       build/md5_cpu.o build/password_generator.o | build
+	$(NVCC) $(NVCCFLAGS) tests/test_cuda_multi.cu src/cuda_multi_direct.cu \
+	    build/md5_cpu.o build/password_generator.o -o $@
+
+test_cuda_multi: build/test_cuda_multi
+	./build/test_cuda_multi
